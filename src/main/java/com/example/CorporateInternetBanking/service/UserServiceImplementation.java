@@ -49,7 +49,9 @@ public class UserServiceImplementation implements UserService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new Exception("Invalid email or password"));
 
-
+        if (user.getStatus() == UserStatus.INACTIVE) {
+            throw new Exception("Account not yet activated. Await Super Admin approval");
+        }
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new Exception("Invalid email or password");
         }

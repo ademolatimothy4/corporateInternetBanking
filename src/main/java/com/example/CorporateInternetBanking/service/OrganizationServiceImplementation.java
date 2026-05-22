@@ -27,17 +27,15 @@ public class OrganizationServiceImplementation implements OrganizationService {
     @Override
     public OrganizationResponse register(OrganizationRegisterRequest request) throws Exception {
 
-        // Step 1: check if organization email already exists
         if (organizationRepository.existsByEmail(request.getOrganizationEmail())) {
             throw new Exception("Organization with this email already exists");
         }
 
-        // Step 2: check if admin email already exists
         if (userRepository.existsByEmail(request.getAdminEmail())) {
             throw new Exception("User with this email already exists");
         }
 
-        // Step 3: create and save the organization
+
         Organization organization = new Organization();
         organization.setId(UUID.randomUUID().toString());
         organization.setName(request.getOrganizationName());
@@ -46,7 +44,6 @@ public class OrganizationServiceImplementation implements OrganizationService {
 
         Organization savedOrganization = organizationRepository.save(organization);
 
-        // Step 4: create the admin user for this organization
         User admin = new User();
         admin.setId(UUID.randomUUID().toString());
         admin.setFirstName(request.getAdminFirstName());
@@ -59,22 +56,22 @@ public class OrganizationServiceImplementation implements OrganizationService {
 
         userRepository.save(admin);
 
-        // Step 5: return organization response
+
         return mapToResponse(savedOrganization);
     }
 
     @Override
     public OrganizationResponse approveOrganization(String organizationId) throws Exception {
 
-        // Step 1: find the organization
+        // find organization
         Organization organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new Exception("Organization not found"));
 
-        // Step 2: activate the organization
+        // activate organization
         organization.setStatus(OrganizationStatus.ACTIVE);
         Organization savedOrganization = organizationRepository.save(organization);
 
-        // Step 3: activate the admin user of this organization
+        // activate the admin user of organization
         User admin = userRepository.findByOrganizationAndRole(organization, Role.ADMIN)
                 .orElseThrow(() -> new Exception("Admin user not found"));
 
@@ -87,11 +84,11 @@ public class OrganizationServiceImplementation implements OrganizationService {
     @Override
     public OrganizationResponse rejectOrganization(String organizationId) throws Exception {
 
-        // Step 1: find the organization
+        // find organization
         Organization organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new Exception("Organization not found"));
 
-        // Step 2: reject the organization
+        // reject organization
         organization.setStatus(OrganizationStatus.REJECTED);
         Organization savedOrganization = organizationRepository.save(organization);
 
